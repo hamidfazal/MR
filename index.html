@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dr. Hamid Fazal's Psychiatry Case Scenario Series - Physics Simulation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:ital@0;1&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #0a192f;
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* Series Header */
+        .hero-section {
+            background: linear-gradient(135deg, #0f2b48 0%, #0a192f 100%);
+            border-bottom: 3px solid #64ffda;
+            padding: 30px 20px;
+            text-align: center;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px -15px rgba(2,12,27,0.7);
+        }
+
+        .hero-series-title {
+            color: #64ffda;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 8px;
+        }
+
+        .hero-topic-title {
+            font-size: 2rem;
+            color: #ffffff;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin-bottom: 10px;
+        }
+
+        /* Simulation Layout Card */
+        .sim-card {
+            background-color: #112240;
+            border: 1px solid #233554;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 30px -15px rgba(2,12,27,0.5);
+        }
+
+        .sim-intro {
+            font-family: 'Lora', serif;
+            font-style: italic;
+            color: #ccd6f6;
+            font-size: 1.05rem;
+            margin-bottom: 20px;
+            border-left: 3px solid #ffc107;
+            padding-left: 15px;
+        }
+
+        /* Two Column Simulator Layout */
+        .sim-workspace {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 25px;
+        }
+
+        @media (max-width: 850px) {
+            .sim-workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Canvas Arena container */
+        .canvas-container {
+            position: relative;
+            background: #071224;
+            border: 2px solid #233554;
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        canvas {
+            display: block;
+            background: #071224;
+            cursor: crosshair;
+        }
+
+        /* Controls Panel */
+        .controls-panel {
+            background: #0a192f;
+            border: 1px solid #233554;
+            padding: 20px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .panel-title {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #ffffff;
+            font-size: 1.1rem;
+            border-bottom: 1px solid #233554;
+            padding-bottom: 8px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .control-group label {
+            font-size: 0.85rem;
+            color: #8892b0;
+            font-weight: 500;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .control-group label span {
+            color: #64ffda;
+        }
+
+        .control-group input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            background: #233554;
+            border-radius: 3px;
+            outline: none;
+        }
+
+        .control-group input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #64ffda;
+            cursor: pointer;
+            transition: transform 0.1s ease;
+        }
+
+        .control-group input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        /* Live Data Readouts */
+        .readout-box {
+            background: #071224;
+            border: 1px solid #233554;
+            padding: 12px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: #ccd6f6;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .readout-line span {
+            color: #ffc107;
+        }
+
+        .btn-reset {
+            background: transparent;
+            color: #64ffda;
+            border: 1px solid #64ffda;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        .btn-reset:hover {
+            background: rgba(100, 255, 218, 0.1);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #8892b0;
+            font-size: 0.8rem;
+            border-top: 1px solid #233554;
+            padding-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <!-- Header Section -->
+        <header class="hero-section">
+            <p class="hero-series-title">Dr. Hamid Fazal's Lecture Dashboards</p>
+            <h1 class="hero-topic-title">Interactive 2D Physics Laboratory</h1>
+        </header>
+
+        <!-- Simulator Interface Main Card -->
+        <main class="sim-card">
+            <div class="sim-intro">
+                In a 2D physical sandbox environment, motion profiles strictly follow the classical dynamic model. Adjust the parameters below to witness real-time updates to structural velocity profiles and bounce metrics. **Click anywhere inside the sandbox to drop new elements.**
+            </div>
+
+            <div class="sim-workspace">
+                <!-- Physics Engine Screen -->
+                <div class="canvas-container" id="canvas-frame">
+                    <canvas id="physicsCanvas" width="550" height="450"></canvas>
+                </div>
+
+                <!-- Parameters Controls Panel -->
+                <aside class="controls-panel">
+                    <h3 class="panel-title">Engine Variables</h3>
+                    
+                    <!-- Gravity Control -->
+                    <div class="control-group">
+                        <label for="gravSlider">Gravity Acceleration: <span id="gravVal">9.8 m/s²</span></label>
+                        <input type="range" id="gravSlider" min="0" max="25" step="0.1" value="9.8">
+                    </div>
+
+                    <!-- Elasticity Control -->
+                    <div class="control-group">
+                        <label for="bounceSlider">Elasticity (Restitution): <span id="bounceVal">0.80</span></label>
+                        <input type="range" id="bounceSlider" min="0" max="1" step="0.05" value="0.8">
+                    </div>
+
+                    <!-- Friction Control -->
+                    <div class="control-group">
+                        <label for="fricSlider">Surface Friction: <span id="fricVal">0.05</span></label>
+                        <input type="range" id="fricSlider" min="0" max="0.5" step="0.01" value="0.05">
+                    </div>
+
+                    <h3 class="panel-title">Real-Time Vectors</h3>
+                    <!-- Telemetry Readout -->
+                    <div class="readout-box">
+                        <div class="readout-line">Horizontal Velocity: <span id="readout-vx">0.00 px/s</span></div>
+                        <div class="readout-line">Vertical Velocity: <span id="readout-vy">0.00 px/s</span></div>
+                        <div class="readout-line">Total System Energy: <span id="readout-energy">Stable</span></div>
+                    </div>
+
+                    <button class="btn-reset" onclick="resetSystem()">Reset Sandbox</button>
+                </aside>
+            </div>
+        </main>
+
+        <footer>
+            <p>© 2026 Dr. Hamid Fazal's Portfolio Dashboards. All interactive modules run fully client-side via native browser engines.</p>
+        </footer>
+
+    </div>
+
+    <!-- Physics Sandbox Core Logic Engine -->
+    <script>
+        const canvas = document.getElementById('physicsCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Dynamic State Configuration Variables
+        let gravity = 0.35; // Internal scale factor
+        let restitution = 0.8;
+        let friction = 0.05;
+
+        // Ball Structural Entity Definitions
+        let ball = {
+            x: 100,
+            y: 80,
+            radius: 16,
+            vx: 4,
+            vy: 0,
+            color: '#64ffda'
+        };
+
+        // Paddle Component Definitions
+        let paddle = {
+            x: 175,
+            y: 380,
+            width: 200,
+            height: 15,
+            color: '#ffc107',
+            isDragging: false
+        };
+
+        // Link DOM Slider Nodes
+        const gravSlider = document.getElementById('gravSlider');
+        const bounceSlider = document.getElementById('bounceSlider');
+        const fricSlider = document.getElementById('fricSlider');
+
+        // Updates value numbers next to sliders
+        gravSlider.addEventListener('input', (e) => {
+            document.getElementById('gravVal').textContent = `${e.target.value} m/s²`;
+            gravity = parseFloat(e.target.value) * 0.035; // Re-scale for simulation reality
+        });
+
+        bounceSlider.addEventListener('input', (e) => {
+            document.getElementById('bounceVal').textContent = parseFloat(e.target.value).toFixed(2);
+            restitution = parseFloat(e.target.value);
+        });
+
+        fricSlider.addEventListener('input', (e) => {
+            document.getElementById('fricVal').textContent = parseFloat(e.target.value).toFixed(2);
+            friction = parseFloat(e.target.value);
+        });
+
+        // Click on the canvas workspace to drop/teleport the ball
+        canvas.addEventListener('mousedown', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            const clickY = e.clientY - rect.top;
+
+            // Check if user clicked close to the interactive paddle to move it
+            if (clickX >= paddle.x && clickX <= paddle.x + paddle.width && clickY >= paddle.y && clickY <= paddle.y + paddle.height) {
+                paddle.isDragging = true;
+            } else {
+                // Drop a fresh ball target point
+                ball.x = clickX;
+                ball.y = clickY;
+                ball.vx = (Math.random() - 0.5) * 8; // inject initial chaotic momentum vectors
+                ball.vy = 0;
+            }
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (paddle.isDragging) {
+                const rect = canvas.getBoundingClientRect();
+                const moveX = e.clientX - rect.left;
+                // Center the active paddle control on the mouse cursor x-axis coordinate
+                paddle.x = moveX - paddle.width / 2;
+                
+                // Keep boundaries within margins
+                if (paddle.x < 0) paddle.x = 0;
+                if (paddle.x + paddle.width > canvas.width) paddle.x = canvas.width - paddle.width;
+            }
+        });
+
+        window.addEventListener('mouseup', () => {
+            paddle.isDragging = false;
+        });
+
+        // Reset tracking mechanics
+        function resetSystem() {
+            ball.x = canvas.width / 2;
+            ball.y = 60;
+            ball.vx = 5;
+            ball.vy = 0;
+        }
+
+        // Standard Frame loop engine tracking math updates and painting rendering outputs
+        function updateSimulation() {
+            // Apply Vector Calculations
+            ball.vy += gravity;
+            ball.x += ball.vx;
+            ball.y += ball.vy;
+
+            // Wall Collision detection loops
+            if (ball.x + ball.radius > canvas.width) {
+                ball.x = canvas.width - ball.radius;
+                ball.vx = -ball.vx * restitution;
+            } else if (ball.x - ball.radius < 0) {
+                ball.x = ball.radius;
+                ball.vx = -ball.vx * restitution;
+            }
+
+            // Ground floor boundary collision
+            if (ball.y + ball.radius > canvas.height) {
+                ball.y = canvas.height - ball.radius;
+                ball.vy = -ball.vy * restitution;
+                ball.vx *= (1 - friction);
+            }
+
+            // Paddle Intersection verification mathematics
+            if (ball.y + ball.radius >= paddle.y && ball.y - ball.radius <= paddle.y + paddle.height) {
+                if (ball.x >= paddle.x && ball.x <= paddle.x + paddle.width) {
+                    // Check if ball is moving downward into paddle area before executing bounce vector adjustments
+                    if (ball.vy > 0) {
+                        ball.y = paddle.y - ball.radius;
+                        ball.vy = -ball.vy * restitution;
+                        ball.vx *= (1 - friction);
+                        
+                        // Add slide torque vectors depending on velocity of interaction positions
+                        const paddleCenter = paddle.x + paddle.width / 2;
+                        const impactOffset = (ball.x - paddleCenter) / (paddle.width / 2);
+                        ball.vx += impactOffset * 2;
+                    }
+                }
+            }
+
+            // Update user readouts
+            document.getElementById('readout-vx').textContent = `${(ball.vx * 10).toFixed(1)} px/s`;
+            document.getElementById('readout-vy').textContent = `${(ball.vy * -10).toFixed(1)} px/s`;
+            
+            let approximateEnergy = Math.abs(ball.vx) + Math.abs(ball.vy) + ((canvas.height - ball.y) * gravity * 0.1);
+            document.getElementById('readout-energy').textContent = approximateEnergy > 0.8 ? `${(approximateEnergy * 5).toFixed(0)} J` : "Resting State";
+
+            // Render Arena Painting Profiles
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw Target Paddle asset 
+            ctx.fillStyle = paddle.color;
+            ctx.fillRect(paddle.x, paddle.y, paddle.width, paddle.height);
+            ctx.strokeStyle = '#f5a623';
+            ctx.strokeRect(paddle.x, paddle.y, paddle.width, paddle.height);
+
+            // Draw Core Ball node element
+            ctx.beginPath();
+            ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+            ctx.fillStyle = ball.color;
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = '#64ffda';
+            ctx.fill();
+            ctx.closePath();
+            ctx.shadowBlur = 0; // clear baseline blurring references for next runtime frame cycle
+
+            requestAnimationFrame(updateSimulation);
+        }
+
+        // Initialize execution on runtime ready
+        updateSimulation();
+    </script>
+</body>
+</html>
+
